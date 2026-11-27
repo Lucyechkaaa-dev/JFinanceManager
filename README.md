@@ -21,6 +21,11 @@ java -jar target/jfinance-manager-1.0.0-SNAPSHOT.jar
 
 Swagger UI: http://localhost:8080/swagger-ui.html
 
+Postman: імпортуйте [`postman/JFinanceManager.postman_collection.json`](postman/JFinanceManager.postman_collection.json),
+у змінних колекції вкажіть `adminPassword` і запустіть **Run collection** — 46 запитів пройдуть
+повний сценарій (реєстрація → поповнення → перекази → виписки → сторно → адміністрування →
+помилки) з автоматичними перевірками.
+
 | Змінна середовища | За замовчуванням | Призначення |
 |---|---|---|
 | `JFINANCE_DB_PATH` | `jfinance.db` | файл SQLite |

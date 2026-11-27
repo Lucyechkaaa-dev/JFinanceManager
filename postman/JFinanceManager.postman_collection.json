@@ -1,0 +1,577 @@
+{
+	"info": {
+		"name": "JFinanceManager API",
+		"description": "Повний сценарій роботи з JFinanceManager: реєстрація, поповнення, перекази, конвертація, виписки, сторно, адміністрування та негативні сценарії.\n\nПеред запуском:\n1. Запустіть застосунок (`java -jar target/jfinance-manager-1.0.0-SNAPSHOT.jar`).\n2. У змінних колекції вкажіть `adminPassword` (значення `JFINANCE_ADMIN_PASSWORD` або пароль із логу першого запуску).\n3. Run collection — папки виконуються по порядку.\n\nАвторизація — cookie `JSESSIONID`, Postman зберігає її сам. Запит Login перемикає поточного користувача. Ідентифікатори користувачів, рахунків і транзакцій зберігаються скриптами у змінні колекції. Колекцію можна запускати повторно: повторна реєстрація (409) вважається нормою.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "adminUsername", "value": "admin" },
+		{ "key": "adminPassword", "value": "", "description": "Заповніть перед запуском" },
+		{ "key": "user1", "value": "olena" },
+		{ "key": "user1Password", "value": "Passw0rd1" },
+		{ "key": "user2", "value": "taras" },
+		{ "key": "user2Password", "value": "Passw0rd2" },
+		{ "key": "user1Id", "value": "" },
+		{ "key": "user2Id", "value": "" },
+		{ "key": "user1UahAccountId", "value": "" },
+		{ "key": "user2UahAccountId", "value": "" },
+		{ "key": "lastTransferId", "value": "" }
+	],
+	"item": [
+		{
+			"name": "1. Реєстрація і вхід",
+			"item": [
+				{
+					"name": "Register user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Користувач створений або вже існує', () => {",
+						"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+						"});",
+						"if (pm.response.code === 201) {",
+						"    pm.test('Пароль не повертається', () => pm.expect(pm.response.json().passwordHash).to.not.exist);",
+						"}"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user1}}\",\n  \"password\": \"{{user1Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/register"
+					}
+				},
+				{
+					"name": "Register user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Користувач створений або вже існує', () => {",
+						"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user2}}\",\n  \"password\": \"{{user2Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/register"
+					}
+				},
+				{
+					"name": "Login user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід успішний', () => pm.response.to.have.status(200));",
+						"pm.test('Роль USER', () => pm.expect(pm.response.json().role).to.eql('USER'));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user1}}\",\n  \"password\": \"{{user1Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Me (current user)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Повертає поточного користувача', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get('user1'));",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/me" }
+				},
+				{
+					"name": "Exchange rates (NBU)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Курси отримано', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().base).to.eql('UAH');",
+						"    pm.expect(pm.response.json().rates.USD).to.be.above(0);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/rates" }
+				}
+			]
+		},
+		{
+			"name": "2. Адмін: поповнення рахунку",
+			"item": [
+				{
+					"name": "Login admin",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід адміністратора (заповніть adminPassword)', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().role).to.eql('ADMIN');",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "List users",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Список користувачів', () => pm.response.to.have.status(200));",
+						"const users = pm.response.json();",
+						"const idOf = name => users.find(u => u.username === pm.collectionVariables.get(name)).id;",
+						"pm.collectionVariables.set('user1Id', idOf('user1'));",
+						"pm.collectionVariables.set('user2Id', idOf('user2'));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+				},
+				{
+					"name": "Accounts of user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Рахунки користувача', () => pm.response.to.have.status(200));",
+						"const uah = pm.response.json().find(a => a.balance.currency === 'UAH');",
+						"pm.collectionVariables.set('user1UahAccountId', uah.id);"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users/{{user1Id}}/accounts" }
+				},
+				{
+					"name": "Accounts of user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Рахунки користувача', () => pm.response.to.have.status(200));",
+						"const uah = pm.response.json().find(a => a.balance.currency === 'UAH');",
+						"pm.collectionVariables.set('user2UahAccountId', uah.id);"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users/{{user2Id}}/accounts" }
+				},
+				{
+					"name": "Deposit 1000 UAH to user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Поповнення створено', () => {",
+						"    pm.response.to.have.status(201);",
+						"    pm.expect(pm.response.json().type).to.eql('DEPOSIT');",
+						"    pm.expect(pm.response.json().credit.amount).to.eql(1000);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"amount\": \"1000.00\"\n}" },
+						"url": "{{baseUrl}}/api/admin/accounts/{{user1UahAccountId}}/deposit"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Користувач: рахунки, перекази, виписки",
+			"item": [
+				{
+					"name": "Login user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід успішний', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user2}}\",\n  \"password\": \"{{user2Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "user2 opens USD account",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Рахунок у USD відкрито або вже існує', () => {",
+						"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"currency\": \"USD\"\n}" },
+						"url": "{{baseUrl}}/api/accounts"
+					}
+				},
+				{
+					"name": "Login user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід успішний', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user1}}\",\n  \"password\": \"{{user1Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "My accounts",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Є рахунок у UAH', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().map(a => a.balance.currency)).to.include('UAH');",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/accounts" }
+				},
+				{
+					"name": "Transfer 250.50 UAH with description",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Переказ виконано', () => {",
+						"    pm.response.to.have.status(201);",
+						"    const tx = pm.response.json();",
+						"    pm.expect(tx.type).to.eql('TRANSFER');",
+						"    pm.expect(tx.debit.amount).to.eql(250.5);",
+						"    pm.expect(tx.description).to.eql('Оплата за квартиру');",
+						"    pm.collectionVariables.set('lastTransferId', tx.id);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user2}}\",\n  \"amount\": \"250.50\",\n  \"description\": \"Оплата за квартиру\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "Transfer UAH -> USD (conversion by NBU rate)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Переказ із конвертацією', () => {",
+						"    pm.response.to.have.status(201);",
+						"    const tx = pm.response.json();",
+						"    pm.expect(tx.credit.currency).to.eql('USD');",
+						"    pm.expect(tx.exchangeRate).to.be.above(0);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user2}}\",\n  \"toCurrency\": \"USD\",\n  \"amount\": \"100\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "user1 opens EUR account",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Рахунок у EUR відкрито або вже існує', () => {",
+						"    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"currency\": \"EUR\"\n}" },
+						"url": "{{baseUrl}}/api/accounts"
+					}
+				},
+				{
+					"name": "Exchange own UAH -> EUR",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Обмін між власними рахунками', () => {",
+						"    pm.response.to.have.status(201);",
+						"    pm.expect(pm.response.json().type).to.eql('EXCHANGE');",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user1}}\",\n  \"toCurrency\": \"EUR\",\n  \"amount\": \"100\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "History (last 30 days)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Історія не порожня', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().length).to.be.above(0);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/transactions" }
+				},
+				{
+					"name": "History for a date range",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Порожньо для давнього періоду', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().length).to.eql(0);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/transactions?from=2000-01-01&to=2000-01-31" }
+				},
+				{
+					"name": "Export statement CSV",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('CSV-виписка', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
+						"    pm.expect(pm.response.text()).to.include('id,created_at,type');",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/transactions/export?format=csv" }
+				},
+				{
+					"name": "Export statement JSON",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('JSON-виписка', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.json');",
+						"    pm.expect(pm.response.json().length).to.be.above(0);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/transactions/export?format=json" }
+				},
+				{
+					"name": "Balance check (stored vs ledger)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Баланс збігається з журналом', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().consistent).to.eql(true);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/{{user1UahAccountId}}/balance" }
+				}
+			]
+		},
+		{
+			"name": "4. Адмін: керування",
+			"item": [
+				{
+					"name": "Login admin",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід адміністратора', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Reverse last transfer (storno)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Сторно створено', () => {",
+						"    pm.response.to.have.status(201);",
+						"    pm.expect(pm.response.json().type).to.eql('REVERSAL');",
+						"    pm.expect(String(pm.response.json().reversalOfId)).to.eql(String(pm.collectionVariables.get('lastTransferId')));",
+						"});"
+					] } }],
+					"request": { "method": "POST", "url": "{{baseUrl}}/api/admin/transactions/{{lastTransferId}}/reverse" }
+				},
+				{
+					"name": "Reverse the same transfer again (409)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Повторне сторно заборонене', () => pm.response.to.have.status(409));"
+					] } }],
+					"request": { "method": "POST", "url": "{{baseUrl}}/api/admin/transactions/{{lastTransferId}}/reverse" }
+				},
+				{
+					"name": "All transactions",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Усі транзакції', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/transactions?from=2026-01-01" }
+				},
+				{
+					"name": "Balance check of any account",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Баланс збігається з журналом', () => pm.expect(pm.response.json().consistent).to.eql(true));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/accounts/{{user2UahAccountId}}/balance" }
+				},
+				{
+					"name": "Block user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Користувача заблоковано', () => pm.expect(pm.response.json().status).to.eql('BLOCKED'));"
+					] } }],
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"status\": \"BLOCKED\"\n}" },
+						"url": "{{baseUrl}}/api/admin/users/{{user2Id}}/status"
+					}
+				},
+				{
+					"name": "Blocked user2 cannot log in (403)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід заблокованого відхилено', () => pm.response.to.have.status(403));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user2}}\",\n  \"password\": \"{{user2Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Login admin again",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід адміністратора', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Unblock user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Користувача розблоковано', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+					] } }],
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\"\n}" },
+						"url": "{{baseUrl}}/api/admin/users/{{user2Id}}/status"
+					}
+				},
+				{
+					"name": "Grant ADMIN role to user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Роль змінено', () => pm.expect(pm.response.json().role).to.eql('ADMIN'));"
+					] } }],
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"role\": \"ADMIN\"\n}" },
+						"url": "{{baseUrl}}/api/admin/users/{{user2Id}}/role"
+					}
+				},
+				{
+					"name": "Revoke ADMIN role from user2",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Роль повернуто', () => pm.expect(pm.response.json().role).to.eql('USER'));"
+					] } }],
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"role\": \"USER\"\n}" },
+						"url": "{{baseUrl}}/api/admin/users/{{user2Id}}/role"
+					}
+				},
+				{
+					"name": "Audit log (last 20)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Журнал аудиту', () => {",
+						"    pm.response.to.have.status(200);",
+						"    pm.expect(pm.response.json().length).to.be.above(0);",
+						"});"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/audit?limit=20" }
+				}
+			]
+		},
+		{
+			"name": "5. Помилки (негативні сценарії)",
+			"item": [
+				{
+					"name": "Login user1",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вхід успішний', () => pm.response.to.have.status(200));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"{{user1}}\",\n  \"password\": \"{{user1Password}}\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Insufficient funds (422)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Нестача коштів', () => {",
+						"    pm.response.to.have.status(422);",
+						"    pm.expect(pm.response.json().detail).to.include('Insufficient funds');",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user2}}\",\n  \"amount\": \"999999999\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "Amount with 3 decimals (400)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Некоректна сума', () => pm.response.to.have.status(400));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user2}}\",\n  \"amount\": \"1.001\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "Transfer to own same account (422)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Той самий рахунок', () => pm.response.to.have.status(422));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"fromCurrency\": \"UAH\",\n  \"toUsername\": \"{{user1}}\",\n  \"amount\": \"1\"\n}" },
+						"url": "{{baseUrl}}/api/transfers"
+					}
+				},
+				{
+					"name": "Unsupported statement format (400)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Формат не підтримується', () => pm.response.to.have.status(400));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/transactions/export?format=xml" }
+				},
+				{
+					"name": "Someone else's account balance (403)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Чужий рахунок', () => pm.response.to.have.status(403));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/accounts/{{user2UahAccountId}}/balance" }
+				},
+				{
+					"name": "User calls admin endpoint (403)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Немає прав адміністратора', () => pm.response.to.have.status(403));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+				},
+				{
+					"name": "Register with weak password (400)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Помилки валідації по полях', () => {",
+						"    pm.response.to.have.status(400);",
+						"    pm.expect(pm.response.json().errors.password).to.exist;",
+						"});"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"weak_user\",\n  \"password\": \"short\"\n}" },
+						"url": "{{baseUrl}}/api/auth/register"
+					}
+				},
+				{
+					"name": "Login with wrong password (401)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Невірні облікові дані', () => pm.response.to.have.status(401));"
+					] } }],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"username\": \"no_such_user\",\n  \"password\": \"Wrong12345\"\n}" },
+						"url": "{{baseUrl}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Logout",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Вихід', () => pm.response.to.have.status(204));"
+					] } }],
+					"request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+				},
+				{
+					"name": "Me after logout (401)",
+					"event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+						"pm.test('Потрібна автентифікація', () => pm.response.to.have.status(401));"
+					] } }],
+					"request": { "method": "GET", "url": "{{baseUrl}}/api/me" }
+				}
+			]
+		}
+	]
+}
