@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.transaction.export;
 
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import java.util.List;
 import org.springframework.http.MediaType;
 

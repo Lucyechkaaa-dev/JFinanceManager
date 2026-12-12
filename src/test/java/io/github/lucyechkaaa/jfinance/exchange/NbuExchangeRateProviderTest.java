@@ -6,7 +6,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import io.github.lucyechkaaa.jfinance.common.exception.ExternalServiceException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ExternalServiceException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;

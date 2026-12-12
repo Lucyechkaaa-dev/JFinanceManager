@@ -140,4 +140,16 @@ public class User {
 	public Instant getCreatedAt() {
 		return createdAt;
 	}
+
+	/** System roles. Mapped to Spring Security authorities as {@code ROLE_<name>}. */
+	public enum Role {
+		USER,
+		ADMIN
+	}
+
+	/** Administrative status of a user. Blocked users cannot log in or move money. */
+	public enum UserStatus {
+		ACTIVE,
+		BLOCKED
+	}
 }

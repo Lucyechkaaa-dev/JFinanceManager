@@ -1,7 +1,7 @@
 package io.github.lucyechkaaa.jfinance.transaction.export;
 
 import io.github.lucyechkaaa.jfinance.common.money.Money;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;

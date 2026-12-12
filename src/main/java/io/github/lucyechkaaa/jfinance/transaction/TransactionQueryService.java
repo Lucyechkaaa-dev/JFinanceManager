@@ -1,7 +1,7 @@
 package io.github.lucyechkaaa.jfinance.transaction;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BusinessRuleException;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BusinessRuleException;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import io.github.lucyechkaaa.jfinance.user.User;
 import io.github.lucyechkaaa.jfinance.user.UserService;
 import java.time.Instant;

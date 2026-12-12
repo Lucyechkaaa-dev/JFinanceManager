@@ -1,8 +1,8 @@
 package io.github.lucyechkaaa.jfinance.user.dto;
 
-import io.github.lucyechkaaa.jfinance.user.Role;
 import io.github.lucyechkaaa.jfinance.user.User;
-import io.github.lucyechkaaa.jfinance.user.UserStatus;
+import io.github.lucyechkaaa.jfinance.user.User.Role;
+import io.github.lucyechkaaa.jfinance.user.User.UserStatus;
 import java.time.Instant;
 
 /** Public view of a user. Never exposes the password hash. */

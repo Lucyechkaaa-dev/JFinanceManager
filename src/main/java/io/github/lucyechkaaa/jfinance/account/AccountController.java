@@ -1,7 +1,7 @@
 package io.github.lucyechkaaa.jfinance.account;
 
-import io.github.lucyechkaaa.jfinance.account.dto.AccountResponse;
-import io.github.lucyechkaaa.jfinance.account.dto.OpenAccountRequest;
+import io.github.lucyechkaaa.jfinance.account.dto.AccountDtos.AccountResponse;
+import io.github.lucyechkaaa.jfinance.account.dto.AccountDtos.OpenAccountRequest;
 import io.github.lucyechkaaa.jfinance.user.User;
 import io.github.lucyechkaaa.jfinance.user.UserService;
 import jakarta.validation.Valid;

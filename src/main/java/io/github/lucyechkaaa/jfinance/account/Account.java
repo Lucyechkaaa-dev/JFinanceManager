@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.account;
 
-import io.github.lucyechkaaa.jfinance.common.exception.InsufficientFundsException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.InsufficientFundsException;
 import io.github.lucyechkaaa.jfinance.common.money.Money;
 import io.github.lucyechkaaa.jfinance.user.User;
 import jakarta.persistence.Column;

@@ -1,8 +1,8 @@
 package io.github.lucyechkaaa.jfinance.admin.dto;
 
 import io.github.lucyechkaaa.jfinance.common.money.Money;
-import io.github.lucyechkaaa.jfinance.user.Role;
-import io.github.lucyechkaaa.jfinance.user.UserStatus;
+import io.github.lucyechkaaa.jfinance.user.User.Role;
+import io.github.lucyechkaaa.jfinance.user.User.UserStatus;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

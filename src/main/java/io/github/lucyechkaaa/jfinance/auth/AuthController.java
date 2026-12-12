@@ -1,8 +1,8 @@
 package io.github.lucyechkaaa.jfinance.auth;
 
-import io.github.lucyechkaaa.jfinance.auth.dto.LoginRequest;
-import io.github.lucyechkaaa.jfinance.auth.dto.RegisterRequest;
-import io.github.lucyechkaaa.jfinance.user.Role;
+import io.github.lucyechkaaa.jfinance.auth.dto.AuthRequests.LoginRequest;
+import io.github.lucyechkaaa.jfinance.auth.dto.AuthRequests.RegisterRequest;
+import io.github.lucyechkaaa.jfinance.user.User.Role;
 import io.github.lucyechkaaa.jfinance.user.UserService;
 import io.github.lucyechkaaa.jfinance.user.dto.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;

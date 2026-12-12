@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.transaction.export;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BadRequestException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BadRequestException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;

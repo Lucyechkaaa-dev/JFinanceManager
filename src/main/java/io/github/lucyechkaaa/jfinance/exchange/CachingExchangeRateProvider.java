@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.exchange;
 
-import io.github.lucyechkaaa.jfinance.common.exception.ExternalServiceException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ExternalServiceException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;

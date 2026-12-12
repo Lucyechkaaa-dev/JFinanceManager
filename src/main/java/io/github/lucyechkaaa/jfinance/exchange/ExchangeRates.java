@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.exchange;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BusinessRuleException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BusinessRuleException;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;

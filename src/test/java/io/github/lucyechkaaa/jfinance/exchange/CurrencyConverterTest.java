@@ -3,7 +3,7 @@ package io.github.lucyechkaaa.jfinance.exchange;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BusinessRuleException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BusinessRuleException;
 import io.github.lucyechkaaa.jfinance.common.money.Money;
 import java.math.BigDecimal;
 import java.time.LocalDate;

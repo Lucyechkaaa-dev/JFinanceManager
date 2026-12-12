@@ -1,11 +1,11 @@
 package io.github.lucyechkaaa.jfinance.common.web;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BadRequestException;
-import io.github.lucyechkaaa.jfinance.common.exception.BusinessRuleException;
-import io.github.lucyechkaaa.jfinance.common.exception.ConflictException;
-import io.github.lucyechkaaa.jfinance.common.exception.ExternalServiceException;
-import io.github.lucyechkaaa.jfinance.common.exception.ForbiddenOperationException;
-import io.github.lucyechkaaa.jfinance.common.exception.NotFoundException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BadRequestException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BusinessRuleException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ConflictException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ExternalServiceException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ForbiddenOperationException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.NotFoundException;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;

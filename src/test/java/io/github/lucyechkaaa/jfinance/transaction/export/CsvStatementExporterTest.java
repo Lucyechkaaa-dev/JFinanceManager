@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.lucyechkaaa.jfinance.common.money.Money;
 import io.github.lucyechkaaa.jfinance.transaction.TransactionType;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

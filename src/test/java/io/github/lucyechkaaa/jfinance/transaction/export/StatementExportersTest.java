@@ -3,8 +3,8 @@ package io.github.lucyechkaaa.jfinance.transaction.export;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.lucyechkaaa.jfinance.common.exception.BadRequestException;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.BadRequestException;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

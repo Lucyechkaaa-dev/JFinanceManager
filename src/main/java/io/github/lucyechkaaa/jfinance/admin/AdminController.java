@@ -1,6 +1,6 @@
 package io.github.lucyechkaaa.jfinance.admin;
 
-import io.github.lucyechkaaa.jfinance.account.dto.AccountResponse;
+import io.github.lucyechkaaa.jfinance.account.dto.AccountDtos.AccountResponse;
 import io.github.lucyechkaaa.jfinance.admin.dto.AdminRequests.ChangeRoleRequest;
 import io.github.lucyechkaaa.jfinance.admin.dto.AdminRequests.ChangeStatusRequest;
 import io.github.lucyechkaaa.jfinance.admin.dto.AdminRequests.DepositRequest;
@@ -8,7 +8,7 @@ import io.github.lucyechkaaa.jfinance.audit.AuditService;
 import io.github.lucyechkaaa.jfinance.audit.dto.AuditEntryResponse;
 import io.github.lucyechkaaa.jfinance.transaction.TransactionQueryService;
 import io.github.lucyechkaaa.jfinance.transaction.TransactionQueryService.DateRange;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
 import io.github.lucyechkaaa.jfinance.user.dto.UserResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;

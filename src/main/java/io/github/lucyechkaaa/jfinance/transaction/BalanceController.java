@@ -2,8 +2,8 @@ package io.github.lucyechkaaa.jfinance.transaction;
 
 import io.github.lucyechkaaa.jfinance.account.Account;
 import io.github.lucyechkaaa.jfinance.account.AccountService;
-import io.github.lucyechkaaa.jfinance.common.exception.ForbiddenOperationException;
-import io.github.lucyechkaaa.jfinance.transaction.dto.BalanceReport;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ForbiddenOperationException;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.BalanceReport;
 import io.github.lucyechkaaa.jfinance.user.User;
 import io.github.lucyechkaaa.jfinance.user.UserService;
 import java.security.Principal;

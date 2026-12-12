@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import io.github.lucyechkaaa.jfinance.auth.dto.RegisterRequest;
+import io.github.lucyechkaaa.jfinance.auth.dto.AuthRequests.RegisterRequest;
 import io.github.lucyechkaaa.jfinance.support.IntegrationTest;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;

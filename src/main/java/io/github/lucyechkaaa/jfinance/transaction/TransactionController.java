@@ -1,8 +1,8 @@
 package io.github.lucyechkaaa.jfinance.transaction;
 
 import io.github.lucyechkaaa.jfinance.transaction.TransactionQueryService.DateRange;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView;
-import io.github.lucyechkaaa.jfinance.transaction.dto.TransferRequest;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView;
+import io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransferRequest;
 import io.github.lucyechkaaa.jfinance.transaction.export.StatementExporter;
 import io.github.lucyechkaaa.jfinance.transaction.export.StatementExporters;
 import jakarta.validation.Valid;

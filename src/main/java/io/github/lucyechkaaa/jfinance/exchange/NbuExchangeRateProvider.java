@@ -1,7 +1,7 @@
 package io.github.lucyechkaaa.jfinance.exchange;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import io.github.lucyechkaaa.jfinance.common.exception.ExternalServiceException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ExternalServiceException;
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;

@@ -10,8 +10,8 @@ public interface ExchangeRateProvider {
 	 * Returns the current official rates.
 	 *
 	 * @return the current rates
-	 * @throws io.github.lucyechkaaa.jfinance.common.exception.ExternalServiceException if rates
-	 *         cannot be obtained
+	 * @throws io.github.lucyechkaaa.jfinance.common.exception.Exceptions.ExternalServiceException
+	 *         if rates cannot be obtained
 	 */
 	ExchangeRates currentRates();
 }

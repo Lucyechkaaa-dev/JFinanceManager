@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.lucyechkaaa.jfinance.account.Account;
-import io.github.lucyechkaaa.jfinance.common.exception.InsufficientFundsException;
+import io.github.lucyechkaaa.jfinance.common.exception.Exceptions.InsufficientFundsException;
 import io.github.lucyechkaaa.jfinance.common.money.Money;
 import io.github.lucyechkaaa.jfinance.transaction.FinancialTransaction;
 import io.github.lucyechkaaa.jfinance.transaction.TransactionType;
-import io.github.lucyechkaaa.jfinance.user.Role;
 import io.github.lucyechkaaa.jfinance.user.User;
+import io.github.lucyechkaaa.jfinance.user.User.Role;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Currency;

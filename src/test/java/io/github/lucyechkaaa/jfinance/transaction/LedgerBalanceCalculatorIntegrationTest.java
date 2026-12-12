@@ -10,8 +10,8 @@ import io.github.lucyechkaaa.jfinance.account.AccountService;
 import io.github.lucyechkaaa.jfinance.admin.AdminService;
 import io.github.lucyechkaaa.jfinance.common.money.Money;
 import io.github.lucyechkaaa.jfinance.support.IntegrationTest;
-import io.github.lucyechkaaa.jfinance.user.Role;
 import io.github.lucyechkaaa.jfinance.user.User;
+import io.github.lucyechkaaa.jfinance.user.User.Role;
 import io.github.lucyechkaaa.jfinance.user.UserService;
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -116,7 +116,7 @@ class LedgerBalanceCalculatorIntegrationTest extends IntegrationTest {
 		return accountService.getFor(user, UAH);
 	}
 
-	private io.github.lucyechkaaa.jfinance.transaction.dto.TransactionView send(
+	private io.github.lucyechkaaa.jfinance.transaction.dto.TransactionDtos.TransactionView send(
 			User from, User to, Currency currency, String amount) {
 		return transferService.transfer(new TransferCommand(from.getUsername(), currency,
 				to.getUsername(), currency, new BigDecimal(amount), null));
